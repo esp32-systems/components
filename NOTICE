@@ -1,0 +1,11 @@
+The shared components of the esp32-systems emulators
+Copyright (c) 2026 Paul Robson
+
+They are under the MIT License, which is in LICENSE, but for :
+
+    The HDMI bridge's driver (display/src/lt8912b.c and display/include/esp_lcd_lt8912b.h), by Espressif
+    Systems, Apache License 2.0.
+
+    usbkey.c, the USB memory stick, by Veselin Sladkov and Paul Robson.
+
+    The font, from the Neo6502 firmware, MIT License, Copyright (c) Paul Robson.

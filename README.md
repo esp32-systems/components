@@ -1,6 +1,6 @@
 # The shared components
 
-What the emulators in [esp32-systems](https://github.com/esp32-systems) have in common : the master copy of each file. They are for the Olimex ESP32-P4-PC, with ESP-IDF 5.5, and on a PC the same calls are made by each project's `source/runtime`, with SDL3.
+What the emulators in [esp32-systems](https://github.com/esp32-systems) have in common. They are for the Olimex ESP32-P4-PC, with ESP-IDF 5.5, and on a PC the same calls are made by each project's `source/runtime`, with SDL3.
 
 | | |
 | --- | --- |
@@ -14,10 +14,13 @@ What the emulators in [esp32-systems](https://github.com/esp32-systems) have in 
 | `components/storage` | The SD card's files and directories |
 | `scripts/control.py` | Controls an emulator from the PC : the same file in each. What is one system's own is in the `machine.py` beside it |
 | `scripts/controldoc.py` | Writes a project's `documents/control.md` from those two |
-| `sync.py` | Shows how the projects beside this directory differ from it, and copies it to them |
+| `scripts/adopt.py` | Makes a system use this, in place of its own copies |
+| `sync.py` | Shows how the copies in the systems beside this directory differ from it |
 
-**Each project has its own copy**, so that a clone of one is all that is needed to build it. Nothing builds from here.
+**A system has this repository as a submodule**, at `source/shared`, so a clone needs `--recurse-submodules`, or `git submodule update --init` afterwards. Its build fetches it if it was forgotten. A system that has its own version of a part, in `source/components`, uses that and not the one here. `ROW_LINES`, in a system's `CMakeLists.txt`, is how many display lines each waiting row has : fewer take less internal RAM.
 
-`python3 sync.py` lists how many lines of each project's copies differ, `python3 sync.py --diff <project>` shows them, and `python3 sync.py --copy <project>` copies these over them. A change is made here first, tried in one project, and then copied.
+Each system stays at the commit that it was tried with, until it is moved on and tried again. So a change here breaks nothing, but the calls that are here shouldn't be taken away or changed.
+
+The systems are being moved to this one at a time, by `scripts/adopt.py <system>`. One that hasn't been yet has its own copies. For those, `python3 sync.py` lists how many lines differ, and `python3 sync.py --diff <project>` shows them.
 
 The licence is MIT : see [LICENSE](LICENSE) and [NOTICE](NOTICE).

@@ -129,7 +129,7 @@ bool ROMLoad(const char *machine,ROMFILE *roms,void (*idle)(void)) {
     char line[160];
     int lastMissing = 0;
     while (COMAppRunning()) {
-        const char *problems[32];
+        const char *problems[64];
         int missing = 0,row = 2;
         for (int i = 0;roms[i].name != NULL;i++) {
             problems[i] = (roms[i].data == NULL) ? _LoadOne(machine,&roms[i]) : NULL;

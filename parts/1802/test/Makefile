@@ -8,6 +8,8 @@
 
 CPU = ..
 
+test: all
+
 all: build/tests build/opcodes
 	./build/tests
 	./build/opcodes
@@ -19,4 +21,4 @@ build/%: %.c $(CPU)/src/cpu1802.c $(CPU)/include/cpu_execute.h $(CPU)/include/cp
 clean:
 	rm -rf build
 
-.PHONY: all clean
+.PHONY: all test clean

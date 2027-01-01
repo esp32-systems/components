@@ -243,7 +243,7 @@ INLINE void Z_WRITE(Z80LOCAL *s,uint16_t a,uint8_t d) { WAIT(a,3);Z80_WRITE(a,d)
 #ifndef Z80_PAGE_SHIFT
 #define Z80_PAGE_SHIFT  (13)                                                        // 8K pages, or smaller (the C128)
 #endif
-#define PAGE_SIZE       (1 << Z80_PAGE_SHIFT)
+#define Z80_PAGE_SIZE       (1 << Z80_PAGE_SHIFT)
 #define LONGEST         (4)                                                         // Bytes in an instruction
 
 typedef struct { const uint8_t *p,*base,*start;uint8_t opcode,copy[LONGEST * 2]; } Z80CAREFUL;
@@ -252,12 +252,12 @@ static Z80CAREFUL z80Careful;
 static __attribute__((noinline)) void _Z80Careful(uint16_t pc) {
     Z80CAREFUL *c = &z80Careful;
     c->opcode = Z80_M1(pc);                                                         // (This can change the memory.)
-    if ((pc & (PAGE_SIZE - 1)) <= PAGE_SIZE - LONGEST) {
-        c->base = Z80_PAGES(pc >> Z80_PAGE_SHIFT);c->start = c->base + (pc & ~(PAGE_SIZE - 1));
+    if ((pc & (Z80_PAGE_SIZE - 1)) <= Z80_PAGE_SIZE - LONGEST) {
+        c->base = Z80_PAGES(pc >> Z80_PAGE_SHIFT);c->start = c->base + (pc & ~(Z80_PAGE_SIZE - 1));
     } else {
         for (int i = 1;i < LONGEST;i++) c->copy[i] = Z80_READ((uint16_t)(pc + i));
         c->base = (const uint8_t *)((uintptr_t)c->copy - pc);
-        c->start = (const uint8_t *)((uintptr_t)c->copy + PAGE_SIZE);               // (Every jump is out of it.)
+        c->start = (const uint8_t *)((uintptr_t)c->copy + Z80_PAGE_SIZE);               // (Every jump is out of it.)
     }
     c->p = c->base + pc + 1;
 }
@@ -267,12 +267,12 @@ static __attribute__((noinline)) void _Z80Careful(uint16_t pc) {
 INLINE void Z_JUMP(Z80LOCAL *s,uint16_t pc) {
     KEEPWAIT(pc);
     s->base = Z80_PAGES(pc >> Z80_PAGE_SHIFT);
-    s->p = s->base + pc;s->start = s->p - (pc & (PAGE_SIZE - 1));
-    s->end = __builtin_expect(pc < Z80_TRAPS,0) ? NULL : s->start + PAGE_SIZE - LONGEST + 1;
+    s->p = s->base + pc;s->start = s->p - (pc & (Z80_PAGE_SIZE - 1));
+    s->end = __builtin_expect(pc < Z80_TRAPS,0) ? NULL : s->start + Z80_PAGE_SIZE - LONGEST + 1;
 }
 INLINE void Z_JUMPBY(Z80LOCAL *s,int d) {
     s->p += d;
-    if (__builtin_expect((uintptr_t)(s->p - s->start) >= PAGE_SIZE,0)) Z_JUMP(s,PC);
+    if (__builtin_expect((uintptr_t)(s->p - s->start) >= Z80_PAGE_SIZE,0)) Z_JUMP(s,PC);
 }
 INLINE uint8_t Z_IMM(Z80LOCAL *s) { WAITCODE(3);return *s->p++; }
 INLINE uint16_t Z_IMM16(Z80LOCAL *s) { WAITCODE(3);WAITCODE(3);s->p += 2;return s->p[-2] | (s->p[-1] << 8); }

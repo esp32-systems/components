@@ -15,9 +15,11 @@ What the emulators in [esp32-systems](https://github.com/esp32-systems) have in 
 | `systems/roms` | Finding ROM files, and knowing them by their SHA-256 |
 | `systems/sound` | Samples, by I2S |
 | `systems/storage` | The SD card's files and directories |
+| `parts/6522` | The VIA : timers, ports, shift register. 13 systems and the 1541 drives |
 | `scripts/control.py` | Controls an emulator from the PC : the same file in each. What is one system's own is in the `machine.py` beside it |
 | `scripts/controldoc.py` | Writes a project's `documents/control.md` from those two |
 | `scripts/adopt.py` | Makes a system use this, in place of its own copies |
+| `scripts/adoptpart.py` | Makes a system use a chip that is in `parts`, in place of its own copy |
 | `sync.py` | Shows how the copies in the systems beside this directory differ from it |
 
 **A system has this repository as a submodule**, at `source/shared`, so a clone needs `--recurse-submodules`, or `git submodule update --init` afterwards. Its build fetches it if it was forgotten. A system that has its own version of a part, in `source/components`, uses that and not the one here. `ROW_LINES`, in a system's `CMakeLists.txt`, is how many display lines each waiting row has : fewer take less internal RAM.

@@ -70,7 +70,8 @@ def main():
     #       Which parts go : those with no file that isn't here. What was said of ROW_LINES is kept.
     #
     gone = []
-    rows = re.search(r"#define ROW_LINES\s+\((\w+)\)",open(os.path.join(own,"display","src","display.c")).read()).group(1)
+    rows = re.search(r"#define ROW_LINES\s+\((\w+)\)",open(os.path.join(own,"display","src","display.c")).read())
+    rows = rows.group(1) if rows else "8"
     for part in sorted(os.listdir(os.path.join(HERE,"systems"))):
         mine = os.path.join(own,part)
         if not os.path.isdir(mine) or part in keep: continue
@@ -100,17 +101,18 @@ def main():
     #       The PC's.
     #
     name = os.path.join(source,"runtime","CMakeLists.txt")
-    text = open(name).read()
-    line = "set(LIBDIR ${ROOTDIR}/components)\n"
-    text = swap(text,line,line + FETCH % ("${ROOTDIR}/shared/systems","${ROOTDIR}/.."),name)
-    line = "    include_directories(${LIBDIR}/${part}/include)\n"
-    text = swap(text,line,"    if (EXISTS ${LIBDIR}/${part})\n    " + line + "    elseif (EXISTS ${SHARED_DIR}/${part})\n        include_directories(${SHARED_DIR}/${part}/include)\n    else()\n        include_directories(${PARTS_DIR}/${part}/include)\n    endif()\n",name)
-    for part in gone: text = text.replace("${LIBDIR}/%s/" % part,"${SHARED_DIR}/%s/" % part)
-    open(name,"w").write(text)
+    if os.path.exists(name):                                                       # (The launcher has none)
+        text = open(name).read()
+        line = "set(LIBDIR ${ROOTDIR}/components)\n"
+        text = swap(text,line,line + FETCH % ("${ROOTDIR}/shared/systems","${ROOTDIR}/.."),name)
+        line = "    include_directories(${LIBDIR}/${part}/include)\n"
+        text = swap(text,line,"    if (EXISTS ${LIBDIR}/${part})\n    " + line + "    elseif (EXISTS ${SHARED_DIR}/${part})\n        include_directories(${SHARED_DIR}/${part}/include)\n    else()\n        include_directories(${PARTS_DIR}/${part}/include)\n    endif()\n",name)
+        for part in gone: text = text.replace("${LIBDIR}/%s/" % part,"${SHARED_DIR}/%s/" % part)
+        open(name,"w").write(text)
     #
     #       control.py, and what GitHub builds.
     #
-    open(os.path.join(source,"scripts","control.py"),"w").write(STUB)
+    if os.path.exists(os.path.join(source,"scripts","control.py")): open(os.path.join(source,"scripts","control.py"),"w").write(STUB)
     flows = os.path.join(root,".github","workflows")
     for f in os.listdir(flows) if os.path.isdir(flows) else []:
         text = open(os.path.join(flows,f)).read()

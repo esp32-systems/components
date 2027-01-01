@@ -14,7 +14,7 @@
 #       adoptpart.py ../oric via 6522 via_module.h=6522.h
 #
 #       Moves source/shared to the commit that this repository is at (which has to be on GitHub), takes out
-#       source/components/<its copy>, and changes what builds it and what includes its headers. --keep <dir>
+#       source/components/<its copy> with its tests, and changes what builds it and what includes its headers. --keep <dir>
 #       leaves a directory of the copy where it is, such as the debugger. Nothing is committed.
 #
 # *******************************************************************************************
@@ -33,8 +33,10 @@ def main():
     headers = dict(a.split("=") for a in args[3:])
     own = os.path.join(root,"source","components")
     if not os.path.isdir(os.path.join(own,old)): sys.exit("It has no " + old)
-    if not os.path.isdir(os.path.join(HERE,"parts",new)): sys.exit("There is no shared " + new)
-    if git("status","--porcelain","--untracked-files=no","--ignore-submodules=all",cwd = root) and "-f" not in sys.argv: sys.exit("It has changes that aren't committed")
+    place = next((p for p in ("parts","systems") if os.path.isdir(os.path.join(HERE,p,new))),None)
+    if place is None: sys.exit("There is no shared " + new)
+    place = "${PARTS_DIR}/" if place == "parts" else "${SHARED_DIR}/"
+    if git("status","--porcelain","--untracked-files=no","--","source/components/" + old,cwd = root): sys.exit("Its copy has changes that aren't committed")
     commit,shared = git("rev-parse","HEAD",cwd = HERE),os.path.join(root,"source","shared")
     git("fetch","-q","origin",cwd = shared);git("checkout","-q",commit,cwd = shared)
     #
@@ -57,7 +59,7 @@ def main():
         if n != 1: sys.exit("%s : %s is in its list of parts %d times" % (name,old,n))
         for where in ("${LIBDIR}/","${CMAKE_CURRENT_LIST_DIR}/",""):
             for inside in ("src","include","test"):
-                if inside not in keep: text = re.sub(r"(?<=[\s\"(])" + re.escape(where + old + "/" + inside),lambda m: "${PARTS_DIR}/" + new + "/" + inside,text)
+                if inside not in keep: text = re.sub(r"(?<=[\s\"(])" + re.escape(where + old + "/" + inside),lambda m: place + new + "/" + inside,text)
         open(name,"w").write(text)
     #
     #       What includes it.

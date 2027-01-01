@@ -420,10 +420,11 @@ static void _MID(void) {
 static void _DualOperand(uint16_t op) {
     bool byte = (op & 0x1000) != 0;
     uint16_t sa = _Address((op >> 4) & 3,op & 15,byte);
-    uint16_t da = _Address((op >> 10) & 3,(op >> 6) & 15,byte);
+    const uint16_t s = byte ? _RB(sa) : _RW(sa);                                    // Before the destination's address, which can change it :
+    uint16_t da = _Address((op >> 10) & 3,(op >> 6) & 15,byte);                     // MOV R0,*R0+
     int kind = op >> 13;                                                            // 2 SZC, 3 S, 4 C, 5 A, 6 MOV, 7 SOC
     if (byte) {
-        uint8_t s = _RB(sa),d = 0,r = 0;
+        uint8_t d = 0,r = 0;
         if (kind != 6) d = _RB(da);
         switch (kind) {
             case 2: r = d & ~s;_ZeroB(r);_cycles += 5;break;                        // SZCB
@@ -435,7 +436,7 @@ static void _DualOperand(uint16_t op) {
         }
         _WB(da,r);
     } else {
-        uint16_t s = _RW(sa),d = 0,r = 0;
+        uint16_t d = 0,r = 0;
         if (kind != 6) d = _RW(da);
         switch (kind) {
             case 2: r = d & ~s;_Zero(r);_cycles += 8;break;                         // SZC

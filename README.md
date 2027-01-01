@@ -31,6 +31,9 @@ What the emulators in [esp32-systems](https://github.com/esp32-systems) have in 
 | `parts/vic-iie` | The VIC-IIe, and the C65's use of it |
 | `parts/ym2151` | The YM2151 (OPM). YM_CLOCK is its clock |
 | `parts/ym2413` | The YM2413 (OPLL), and the VRC7's instruments |
+| `parts/z80` | The Z80, which reads code through a pointer if the machine lets it. The Spectrum Next's instructions with Z80N. 14 systems |
+| `parts/z80-msx` | The Z80 and the R800, for the ColecoVision, Genesis and MSX |
+| `parts/z80-spectrum` | The Z80 with what is done in each T-state, for the Spectrum and ZX81 |
 | `systems/archive` | Files inside ZIP archives |
 | `scripts/control.py` | Controls an emulator from the PC : the same file in each. What is one system's own is in the `machine.py` beside it |
 | `scripts/controldoc.py` | Writes a project's `documents/control.md` from those two |

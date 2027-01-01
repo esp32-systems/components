@@ -17,8 +17,22 @@ TESTS = $(BUILD)/dormann-$(TESTS_VERSION)
 CC = gcc
 CFLAGS = -O2 -Wall -I../include
 
-all: $(BUILD)/harness $(TESTS)
+all: dormann opcodes
+
+test: all
+
+dormann: $(BUILD)/harness $(TESTS)
 	$(BUILD)/harness $(TESTS)/bin_files
+
+#
+#       Each opcode, with the SingleStepTests project's tests
+#
+opcodes: $(BUILD)/opcodes
+	python3 -I opcodes.py 65c02 $(BUILD)/data-65c02 $(BUILD)/opcodes
+
+$(BUILD)/opcodes: opcodes.c ../src/c02_state.c ../include/c02_execute.h ../include/cpu65c02.h
+	mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) -o $@ opcodes.c ../src/c02_state.c
 
 $(TESTS):
 	mkdir -p $(BUILD)
@@ -32,4 +46,4 @@ $(BUILD)/harness: harness.c dormann.c memory_flat.c memory_x16.c ../src/c02_stat
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all clean
+.PHONY: all test dormann opcodes clean

@@ -23,6 +23,8 @@ CFLAGS = -O2 -Wall -Wno-unused-but-set-variable -I../include
 SOURCES = harness.c memory_flat.c ../src/m6502_state.c
 HEADERS = ../include/m6502_execute.h ../include/m6502_ops.h ../include/cpu6502.h
 
+test: all
+
 all: $(BUILD)/plain $(BUILD)/fast $(DORMANN) $(INTERRUPT) $(STEPS)
 	$(BUILD)/plain $(DORMANN)/bin_files/6502_functional_test.bin $(INTERRUPT) $(STEPS)
 	$(BUILD)/fast $(DORMANN)/bin_files/6502_functional_test.bin $(INTERRUPT) $(STEPS)
@@ -54,4 +56,4 @@ $(BUILD)/fast: $(SOURCES) $(HEADERS)
 	mkdir -p $(BUILD)
 	$(CC) $(CFLAGS) -DTEST_HOOKS -o $@ $(SOURCES)
 
-.PHONY: all
+.PHONY: all test

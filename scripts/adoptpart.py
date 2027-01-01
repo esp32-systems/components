@@ -70,7 +70,7 @@ def main():
         text = was = open(path,encoding = "utf-8",errors = "surrogateescape").read()
         for a,b in headers.items(): text = re.sub(r'(#include\s+["<](?:[^"<>]*/)?)%s(?=[">])' % re.escape(a),lambda m: m.group(1) + b,text)
         if text != was: open(path,"w",encoding = "utf-8",errors = "surrogateescape").write(text)
-    left = subprocess.run(["git","grep","-nE",r"\b%s/(src|include|test)|components/%s\b|%s" % (old,old,"|".join(map(re.escape,headers)) or "$^"),"--","source"],cwd = root,capture_output = True,text = True).stdout.strip()
+    left = subprocess.run(["git","grep","-nE","|".join([r"\b%s/(src|include|test)|components/%s\b" % (old,old)] + [re.escape(h) for h in headers]),"--","source"],cwd = root,capture_output = True,text = True).stdout.strip()
     if left: print("still named :\n" + left)
     print(os.path.basename(root),"uses",new,"at",commit[:7])
 

@@ -8,12 +8,13 @@
 
 CPU = ..
 
-all: build/tests
+all: build/tests build/opcodes
 	./build/tests
+	./build/opcodes
 
-build/tests: tests.c $(CPU)/src/cpu1802.c $(CPU)/include/cpu_execute.h $(CPU)/include/cpu1802_module.h
+build/%: %.c $(CPU)/src/cpu1802.c $(CPU)/include/cpu_execute.h $(CPU)/include/cpu1802_module.h
 	mkdir -p build
-	gcc -O2 -Wall -Werror -DRUNTIME -I../../../systems/common/include -I$(CPU)/include tests.c $(CPU)/src/cpu1802.c -o $@
+	gcc -O2 -Wall -Werror -DRUNTIME -I../../../systems/common/include -I$(CPU)/include $< $(CPU)/src/cpu1802.c -o $@
 
 clean:
 	rm -rf build

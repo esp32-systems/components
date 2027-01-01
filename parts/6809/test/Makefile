@@ -35,6 +35,11 @@ all: $(BUILD)/harness $(BUILD)/eachbyte $(BUILD)/disasm
 	python3 disasm.py $(BUILD)/disasm func.hex func.lst
 	python3 disasm.py $(BUILD)/disasm cyc.hex cyc.lst
 
+test: all
+
+lines: $(BUILD)/harness
+	$(BUILD)/harness lines
+
 assemble:
 	$(ASM) -o func.hex --list=func.lst func.asm
 	python3 gencyc.py > $(BUILD)/cyc.asm
@@ -51,4 +56,4 @@ $(BUILD)/%: %.c $(CPU)/include/*.h $(SOURCES)
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all assemble clean
+.PHONY: all test lines assemble clean

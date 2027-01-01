@@ -22,7 +22,7 @@ set(CMAKE_EXE_LINKER_FLAGS_INIT "-static")
 
 set(SDL_VERSION 3.4.22)
 set(SDL_SHA256 ae41d22d9ce52214e9d691415caaa1205d9e3eedd0a903a87b0202dba73975c0)
-get_filename_component(BUILD_TOP "${CMAKE_CURRENT_LIST_DIR}/../../build" ABSOLUTE)
+get_filename_component(BUILD_TOP "${CMAKE_CURRENT_LIST_DIR}/../../../build" ABSOLUTE)
 set(SDL_WINDOWS "${BUILD_TOP}/SDL3-${SDL_VERSION}/x86_64-w64-mingw32")
 if (NOT EXISTS "${SDL_WINDOWS}")
     set(archive "${BUILD_TOP}/SDL3-devel-${SDL_VERSION}-mingw.tar.gz")

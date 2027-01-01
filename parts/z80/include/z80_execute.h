@@ -303,14 +303,14 @@ INLINE void Z__Attention(Z80LOCAL *s) { if (z80.irq | z80.nmi | z80.stop) s->lim
 INLINE uint8_t Z_INPORT(Z80LOCAL *s,uint16_t p) {
     z80.elapsed = NOW;
     WAITPORT(p);
-    const uint16_t pc = PC;
+    const uint16_t pc = PC; (void)pc;
     uint8_t d = Z80_IN(p);
     REMAP(pc);
     _Attention();                                                                   // It might have asked for an interrupt.
     return d;
 }
 INLINE void Z_OUTPORT(Z80LOCAL *s,uint16_t p,uint8_t d) {
-    const uint16_t pc = PC;
+    const uint16_t pc = PC; (void)pc;
     z80.elapsed = NOW;WAITPORT(p);Z80_OUT(p,d);REMAP(pc);_Attention();
 }
 INLINE void Z_NEXTREG(Z80LOCAL *s,uint8_t r,uint8_t d) {

@@ -94,6 +94,8 @@ APIX int COMUartRead(void);                                                     
 bool SYSYield(void);
 const char *SYSProgramDirectory(void);                                              // Where the program is, with a / at the end
 bool SYSIsUnattended(void);                                                         // No window, and nothing controlling it
+char *SYSGetClipboard(void);                                                        // (PC) Its text, malloced. NULL : there is none
+void SYSSetClipboard(const char *text);
 void SYSExit(int code);                                                             // Close the runtime, with an exit code
 #define KEEPINRAM(x) x
 #else

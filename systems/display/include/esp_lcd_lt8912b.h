@@ -276,6 +276,10 @@ bool esp_lcd_panel_lt8912b_is_ready(esp_lcd_panel_t *panel);
         .flags.disable_lp = true,                          \
     }
 
+#ifndef DSP_50HZ_LINES
+#define DSP_50HZ_LINES      (756)                                                   // A system can say another, to be nearer its own rate
+#endif
+
 /**
  * @brief Video timing configuration structure (1280x720 50Hz) : 80MHz / (2112 x 756) = 50.104Hz, and a PAL C128's is
  *        50.125Hz. HDMI's own needs 74.25MHz, which this version of the chip can't make. The parts of a line are all
@@ -288,15 +292,84 @@ bool esp_lcd_panel_lt8912b_is_ready(esp_lcd_panel_t *panel);
         .hbp            = 224,      \
         .hact           = 1280,     \
         .htotal         = 2112,     \
-        .vfp            = 11,       \
+        .vfp            = DSP_50HZ_LINES - 745,  \
         .vs             = 5,        \
         .vbp            = 20,       \
         .vact           = 720,      \
-        .vtotal         = 756,      \
+        .vtotal         = DSP_50HZ_LINES,        \
         .h_polarity     = 1,        \
         .v_polarity     = 1,        \
         .vic            = 0,        \
         .aspect_ratio   = LT8912B_ASPECT_RATION_16_9, \
+        .pclk_mhz       = 80,       \
+    }
+
+/**
+ * @brief Video timing configuration structure (1152x864 60Hz) : 80MHz / (1504 x 887) = 59.97Hz. The usual one needs
+ *        81.6MHz, which the chip can't make. The parts of a line are multiples of 32, as for 50Hz.
+ */
+#define ESP_LCD_LT8912B_VIDEO_TIMING_1152x864_60Hz() \
+    {                               \
+        .hfp            = 64,       \
+        .hs             = 128,      \
+        .hbp            = 160,      \
+        .hact           = 1152,     \
+        .htotal         = 1504,     \
+        .vfp            = 1,        \
+        .vs             = 3,        \
+        .vbp            = 19,       \
+        .vact           = 864,      \
+        .vtotal         = 887,      \
+        .h_polarity     = 1,        \
+        .v_polarity     = 0,        \
+        .vic            = 0,        \
+        .aspect_ratio   = LT8912B_ASPECT_RATION_4_3, \
+        .pclk_mhz       = 80,       \
+    }
+
+/**
+ * @brief Video timing configuration structure (1024x1024 60Hz) : 80MHz / (1248 x 1068) = 60.02Hz. It flickered on
+ *        the owner's monitor (27th December 2026), so the CADR uses 50Hz.
+ */
+#define ESP_LCD_LT8912B_VIDEO_TIMING_1024x1024_60Hz() \
+    {                               \
+        .hfp            = 32,       \
+        .hs             = 96,       \
+        .hbp            = 96,       \
+        .hact           = 1024,     \
+        .htotal         = 1248,     \
+        .vfp            = 1,        \
+        .vs             = 3,        \
+        .vbp            = 40,       \
+        .vact           = 1024,     \
+        .vtotal         = 1068,     \
+        .h_polarity     = 1,        \
+        .v_polarity     = 0,        \
+        .vic            = 0,        \
+        .aspect_ratio   = LT8912B_ASPECT_RATION_4_3, \
+        .pclk_mhz       = 80,       \
+    }
+
+/**
+ * @brief Video timing configuration structure (1024x1024 50Hz) : 80MHz / (1504 x 1064) = 49.99Hz. It leaves more time
+ *        between the lines, and needs 157MB a second from the PSRAM, where 60Hz needs 189MB.
+ */
+#define ESP_LCD_LT8912B_VIDEO_TIMING_1024x1024_50Hz() \
+    {                               \
+        .hfp            = 128,      \
+        .hs             = 128,      \
+        .hbp            = 224,      \
+        .hact           = 1024,     \
+        .htotal         = 1504,     \
+        .vfp            = 3,        \
+        .vs             = 3,        \
+        .vbp            = 34,       \
+        .vact           = 1024,     \
+        .vtotal         = 1064,     \
+        .h_polarity     = 1,        \
+        .v_polarity     = 0,        \
+        .vic            = 0,        \
+        .aspect_ratio   = LT8912B_ASPECT_RATION_4_3, \
         .pclk_mhz       = 80,       \
     }
 

@@ -12,6 +12,10 @@
 #include <string.h>
 #include "display_module.h"
 
+#ifdef DSP_MODES
+DSPMODE dspMode = { 1280,720 };                                                     // The display's size (DSPSetMode())
+#endif
+
 /**
  * @brief      Write one pixel. It is not flushed.
  *

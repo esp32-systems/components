@@ -23,6 +23,8 @@
 
 #ifndef RUNTIME                                                                     // The runtime has its own (render.c).
 
+#ifndef DSP_THREE_BUFFERS                                                            // (display_three.c has those)
+
 #include <string.h>
 #include "display_module.h"
 #include "display_module_local.h"
@@ -293,6 +295,22 @@ static esp_lcd_panel_io_handle_t _CreateIO(int address) {
  *             clear the frame buffer.
  */
 static int refresh = 60;
+static uint32_t framePeriod = 0;                                                    // Microseconds
+
+#ifdef DSP_MODES
+/**
+ * @brief      Another size : 1280 x 720, 1152 x 864 or 1024 x 1024. Before it is started.
+ *
+ * @return     false if it can't be.
+ */
+bool DSPSetMode(int width,int height) {
+    if (width == DSP_WIDTH && height == DSP_HEIGHT) return true;
+    if (frameBuffer != NULL || !((width == 1280 && height == 720) || (width == 1152 && height == 864) ||
+                                 (width == 1024 && height == 1024))) return false;
+    dspMode.width = width;dspMode.height = height;
+    return true;
+}
+#endif
 static uint32_t syncAt = 0;                                                         // The low half of the time
 
 void DSPSetRefresh(int hertz) { refresh = (hertz == 50) ? 50 : 60; }
@@ -308,7 +326,7 @@ bool DSPGetSync(uint64_t *at,uint32_t *period) {
     if (when == 0) return false;
     const uint64_t now = esp_timer_get_time();
     *at = now - (uint32_t)((uint32_t)now - when);
-    *period = (refresh == 50) ? 2112 * 756 / 80 : LT8912B_1280X720_HTOTAL * 741 / 80;
+    *period = framePeriod;
     return true;
 }
 
@@ -338,12 +356,21 @@ void DSPInitialise(void) {                                                      
 
     esp_lcd_dpi_panel_config_t dpiConfig = LT8912B_1280x720_PANEL_60HZ_DPI_CONFIG_WITH_FBS(1);
     esp_lcd_panel_lt8912b_video_timing_t timing = ESP_LCD_LT8912B_VIDEO_TIMING_1280x720_60Hz();
-    if (refresh == 50) {
-        timing = (esp_lcd_panel_lt8912b_video_timing_t)ESP_LCD_LT8912B_VIDEO_TIMING_1280x720_50Hz();
+    #ifdef DSP_MODES
+    if (DSP_HEIGHT == 864) timing = (esp_lcd_panel_lt8912b_video_timing_t)ESP_LCD_LT8912B_VIDEO_TIMING_1152x864_60Hz();
+    if (DSP_HEIGHT == 1024) {
+        timing = (esp_lcd_panel_lt8912b_video_timing_t)ESP_LCD_LT8912B_VIDEO_TIMING_1024x1024_60Hz();
+        if (refresh == 50) timing = (esp_lcd_panel_lt8912b_video_timing_t)ESP_LCD_LT8912B_VIDEO_TIMING_1024x1024_50Hz();
+    }
+    #endif
+    if (DSP_HEIGHT == 720 && refresh == 50) timing = (esp_lcd_panel_lt8912b_video_timing_t)ESP_LCD_LT8912B_VIDEO_TIMING_1280x720_50Hz();
+    if (timing.vtotal != 741) {                                                     // Not the usual one
+        dpiConfig.video_timing.h_size = timing.hact;dpiConfig.video_timing.v_size = timing.vact;
         dpiConfig.video_timing.hsync_front_porch = timing.hfp;dpiConfig.video_timing.hsync_pulse_width = timing.hs;
         dpiConfig.video_timing.hsync_back_porch = timing.hbp;dpiConfig.video_timing.vsync_front_porch = timing.vfp;
         dpiConfig.video_timing.vsync_pulse_width = timing.vs;dpiConfig.video_timing.vsync_back_porch = timing.vbp;
     }
+    framePeriod = (uint32_t)timing.htotal * timing.vtotal / timing.pclk_mhz;
     lt8912b_vendor_config_t vendorConfig = {
         .mipi_config = { .dsi_bus = dsiBus,.dpi_config = &dpiConfig,.lane_num = DSI_LANES },
         .video_timing = timing,
@@ -397,5 +424,7 @@ void DSPFlush(int y,int lines) {
     esp_cache_msync(frameBuffer + y * DSP_STRIDE,lines * DSP_STRIDE,
                     ESP_CACHE_MSYNC_FLAG_DIR_C2M | ESP_CACHE_MSYNC_FLAG_UNALIGNED);
 }
+
+#endif
 
 #endif

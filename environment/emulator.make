@@ -51,10 +51,12 @@ run: $(RUNDEPS) emulator
 #       The Windows version, built on Linux (see windows.cmake), as build/windows/<name>.exe
 #
 WINDOWS_BUILD = $(CURDIR)/build/windows
+WINDOWS_TOOLS = $(firstword $(wildcard $(BUILDENVDIR)windows.cmake) $(ROOTDIR)shared/environment/windows.cmake)
 WINDOWS_OUT = $(ROOTDIR)../build/windows
 
 windows: $(RUNDEPS)
-	cmake -S $(ROOTDIR)runtime -B $(WINDOWS_BUILD) -DCMAKE_TOOLCHAIN_FILE=$(firstword $(wildcard $(BUILDENVDIR)windows.cmake) $(ROOTDIR)shared/environment/windows.cmake) -DROOTDIR=$(ROOTDIR) -DAPPDIR=$(CURDIR) -DBACKSLASH=1 -DCPU_DEBUGGER=$(if $(filter 1,$(CPU_DEBUGGER)),ON,OFF)
+	grep -qsF "$(WINDOWS_TOOLS)" $(WINDOWS_BUILD)/CMakeFiles/*/CMakeSystem.cmake || rm -f $(WINDOWS_BUILD)/CMakeCache.txt $(WINDOWS_BUILD)/CMakeFiles/*/CMakeSystem.cmake
+	cmake -S $(ROOTDIR)runtime -B $(WINDOWS_BUILD) -DCMAKE_TOOLCHAIN_FILE=$(WINDOWS_TOOLS) -DROOTDIR=$(ROOTDIR) -DAPPDIR=$(CURDIR) -DBACKSLASH=1 -DCPU_DEBUGGER=$(if $(filter 1,$(CPU_DEBUGGER)),ON,OFF)
 	$(MAKE) -C $(WINDOWS_BUILD) -j5
 	mkdir -p $(WINDOWS_OUT)
 	cp $(WINDOWS_BUILD)/runtime.exe $(WINDOWS_OUT)/$(APPNAME).exe

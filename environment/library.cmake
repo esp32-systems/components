@@ -41,8 +41,8 @@ if (NOT DEFINED LIBRARY_REQUIRES)
 endif()
 idf_component_register(
     SRCS ${LIBRARY_SOURCES}
-    INCLUDE_DIRS include ${LIBRARY_PART_INCLUDES} ${LIBRARY_DEBUGGER_DIR} ${TINYUSB_SRC}
-    LDFRAGMENTS linker.lf                                                           # (See there : the CPU clock switch.)
+    INCLUDE_DIRS ${LIBDIR}/include ${LIBRARY_PART_INCLUDES} ${LIBRARY_DEBUGGER_DIR} ${TINYUSB_SRC}
+    LDFRAGMENTS ${LIBDIR}/linker.lf                                                 # (See there : the CPU clock switch.)
     REQUIRES ${LIBRARY_REQUIRES}
 )
 

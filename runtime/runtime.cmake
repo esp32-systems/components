@@ -152,5 +152,5 @@ if ("network" IN_LIST LIBRARY_PARTS)
     endif()
 endif()
 if (WIN32)
-    target_link_libraries(runtime PRIVATE ws2_32)                                   # -control's TCP port
+    target_link_libraries(runtime PRIVATE ws2_32 winhttp)                           # -control's TCP port, and http
 endif()

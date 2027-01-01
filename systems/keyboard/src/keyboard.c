@@ -47,6 +47,8 @@ static volatile uint8_t presses[256];                                           
 static bool keyDown[128];                                                           // Each key, by its unshifted character.
 static uint8_t modifiers;                                                           // Modifier byte of the last report.
 
+static bool isMenuKey = false;                                                      // F11 is down, and was pressed with Ctrl.
+
 static uint8_t repeatKey;                                                           // USB code of the key repeating, 0 if none.
 static KBDKEYHANDLER keyHandler = NULL;                                             // KBDSetKeyHandler()
 
@@ -88,6 +90,20 @@ static bool _KBDQueueKey(uint8_t usbCode) {
 }
 
 /**
+ * @brief      Ctrl-F11 is the menu key, as Windows and Linux have their own uses for Print Screen. It is seen as KEY_MENU
+ *             by everything else, from when F11 is pressed until it is released, whatever Ctrl does then. With Shift or Alt
+ *             too, it is the system's own.
+ *
+ * @param      r     Keyboard report, before usbDown is changed by it.
+ */
+static void _KBDCheckMenuKey(const USBREPORT *r) {
+    bool isF11 = false;
+    for (int i = 2;i < r->length;i++) if (r->data[i] == KEY_F11) isF11 = true;
+    if (!isF11) isMenuKey = false;
+    else if (!usbDown[KEY_F11] && (modifiers & MOD_CTRL) != 0 && (modifiers & (MOD_SHIFT|MOD_ALT)) == 0) isMenuKey = true;
+}
+
+/**
  * @brief      Process a keyboard report : modifiers in byte 0, key codes from byte 2.
  *
  * @param      r     Keyboard report.
@@ -106,6 +122,7 @@ static void _KBDProcessReport(USBREPORT *r) {
     }
     #endif
 
+    _KBDCheckMenuKey(r);
     bool wasDown[256];
     memcpy(wasDown,usbDown,sizeof(wasDown));
     memset(usbDown,0,sizeof(usbDown));
@@ -116,6 +133,7 @@ static void _KBDProcessReport(USBREPORT *r) {
     for (int j = 2;j < r->length;j++) {
         uint8_t code = r->data[j];
         if (code < KEY_A) continue;                                                 // None, or rollover error.
+        if (code == KEY_F11 && isMenuKey) code = KEY_MENU;
         usbDown[code] = true;
         if (!wasDown[code]) presses[code]++;
         uint8_t c = _KBDCharacter(code,false);
@@ -128,7 +146,8 @@ static void _KBDProcessReport(USBREPORT *r) {
     if (!usbDown[repeatKey]) repeatKey = 0;                                         // Released, stop repeating.
     for (int pass = 0;pass < 2 && keyHandler != NULL;pass++) {                      // Modifiers first, so they are right for
         for (int code = pass ? 0 : KEY_LEFTCTRL;code < (pass ? KEY_LEFTCTRL : 256);code++) { // the others.
-            if (usbDown[code] != wasDown[code]) keyHandler(code,modifiers,usbDown[code]);
+            const bool isMenu = code == KEY_MENU;                                   // (Then the Ctrl isn't for anything else.)
+            if (usbDown[code] != wasDown[code]) keyHandler(code,isMenu ? modifiers & ~MOD_CTRL : modifiers,usbDown[code]);
         }
     }
 }

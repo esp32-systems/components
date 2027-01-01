@@ -170,7 +170,7 @@ static void _BrowseKey(uint8_t code) {
 bool MENUpdate(void) {
     while (keysOut != __atomic_load_n(&keysIn,__ATOMIC_ACQUIRE)) {
         const uint8_t code = keyQueue[keysOut++ % KEYS];
-        if (code == KEY_SYSRQ) { if (open) _Close(); else _Open(); }
+        if (code == KEY_MENU) { if (open) _Close(); else _Open(); }
         else if (open) {
             changed = true;message[0] = '\0';
             if (browsing) _BrowseKey(code); else _MenuKey(code);
@@ -190,7 +190,7 @@ bool MENUpdate(void) {
  * @return     true if it is for the menu, and the machine shouldn't have it.
  */
 bool MENKey(uint8_t code) {
-    if (!open && code != KEY_SYSRQ) return false;
+    if (!open && code != KEY_MENU) return false;
     keyQueue[keysIn % KEYS] = code;
     __atomic_store_n(&keysIn,keysIn + 1,__ATOMIC_RELEASE);
     return true;

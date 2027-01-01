@@ -163,6 +163,11 @@
 #define KEY_COMPOSE         (0x65)                                                  // The menu key
 
 //
+//      Not a real key : Ctrl-F11, which opens the emulator's menu, is given as this. (USB has no key with this code.)
+//
+#define KEY_MENU            (0xA5)
+
+//
 //      The modifiers, as keys.
 //
 #define KEY_LEFTCTRL        (0xE0)

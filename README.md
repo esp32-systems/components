@@ -46,6 +46,16 @@ What the emulators in [esp32-systems](https://github.com/esp32-systems) have in 
 | `parts/z80-msx` | The Z80 and the R800, for the ColecoVision, Genesis and MSX |
 | `parts/z80-spectrum` | The Z80 with what is done in each T-state, for the Spectrum and ZX81 |
 | `parts/z80` | The Z80, which reads code through a pointer if the machine lets it. The Spectrum Next's instructions with Z80N. 14 systems |
+
+Some of the chips have a `debugger` too, which the Scroll Lock key shows.
+
+| Directory | What is in it |
+| --- | --- |
+| `runtime` | The PC version of an emulator, with SDL 3 : what replaces the board's hardware. A file in a system's own `source/runtime/source` is used instead of the one with its name here |
+| `environment` | The build. `parts.cmake` finds what a system's `source/components/parts.cmake` lists, for both versions. `library.cmake` is the library on the board ; `board.make` and `emulator.make` are the `make` commands |
+| `systems/fragments` | Code that is the same in every system's `control.c`, `menu.c` and debugger, which they include |
+
+A system says what it is made of once, in `source/components/parts.cmake` : `LIBRARY_PARTS`, and the debugger.
 | `systems/archive` | Files inside ZIP archives |
 | `scripts/control.py` | Controls an emulator from the PC : the same file in each. What is one system's own is in the `machine.py` beside it |
 | `scripts/controldoc.py` | Writes a project's `documents/control.md` from those two |

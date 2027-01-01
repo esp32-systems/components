@@ -14,7 +14,7 @@
 import difflib,os,re,shutil,subprocess,sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MASTER = os.path.join(HERE,"components")
+MASTER = os.path.join(HERE,"systems")                                         # A project has these in source/components
 SYSTEMS = os.path.dirname(HERE)
 
 def files():
@@ -22,6 +22,8 @@ def files():
     for d,_,names in os.walk(MASTER):
         out += [os.path.relpath(os.path.join(d,n),HERE) for n in names if n.endswith((".c",".h"))]
     return sorted(out) + [os.path.join("scripts","control.py")]
+
+def theirs(f): return f.replace("systems" + os.sep,"components" + os.sep,1) if f.startswith("systems" + os.sep) else f
 
 def code(name):
     text = open(name,encoding="utf-8",errors="replace").read()
@@ -34,7 +36,7 @@ def compare(project):
     """What isn't the same : (file, how many lines differ), or -1 if the project hasn't got it."""
     out = []
     for f in files():
-        own = os.path.join(SYSTEMS,project,"source",f)
+        own = os.path.join(SYSTEMS,project,"source",theirs(f))
         if not os.path.exists(own): out.append((f,-1));continue
         a,b = code(os.path.join(HERE,f)),code(own)
         if a != b: out.append((f,sum(l[0] in "+-" and l[:3] not in ("+++","---") for l in difflib.unified_diff(a,b,lineterm="",n=0))))
@@ -54,12 +56,12 @@ def main():
             if subprocess.run(["git","status","--porcelain","source"],cwd=root,capture_output=True,text=True).stdout.strip():
                 sys.exit(p + " has changes that aren't committed")
             for f,n in d:
-                if n > 0: shutil.copyfile(os.path.join(HERE,f),os.path.join(root,"source",f));print("   copied",f)
+                if n > 0: shutil.copyfile(os.path.join(HERE,f),os.path.join(root,"source",theirs(f)));print("   copied",f)
             continue
         if named:
             for f,n in d: print("   %-44s %s" % (f,"isn't there" if n < 0 else "%d lines" % n))
         if show:
             for f,n in d:
-                if n > 0: print("\n".join(difflib.unified_diff(code(os.path.join(HERE,f)),code(os.path.join(root,"source",f)),"shared/" + f,p + "/" + f,lineterm="",n=1)))
+                if n > 0: print("\n".join(difflib.unified_diff(code(os.path.join(HERE,f)),code(os.path.join(root,"source",theirs(f))),"shared/" + f,p + "/" + f,lineterm="",n=1)))
 
 if __name__ == "__main__": main()

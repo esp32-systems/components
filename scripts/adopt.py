@@ -39,9 +39,11 @@ spec.loader.exec_module(module)
 '''
 FETCH = '''#
 #       The parts that all the emulators share are a submodule, source/shared. It is fetched if the
-#       clone was made without it. A part that is in components here as well is used from here.
+#       clone was made without it. Its systems directory has the display, USB and so on, and parts the
+#       chips. One that is in components here as well is used from here.
 #
 set(SHARED_DIR %s)
+set(PARTS_DIR ${SHARED_DIR}/../parts)
 if (NOT EXISTS ${SHARED_DIR}/common)
     execute_process(COMMAND git submodule update --init source/shared WORKING_DIRECTORY %s)
     if (NOT EXISTS ${SHARED_DIR}/common)
@@ -69,11 +71,11 @@ def main():
     #
     gone = []
     rows = re.search(r"#define ROW_LINES\s+\((\w+)\)",open(os.path.join(own,"display","src","display.c")).read()).group(1)
-    for part in sorted(os.listdir(os.path.join(HERE,"components"))):
+    for part in sorted(os.listdir(os.path.join(HERE,"systems"))):
         mine = os.path.join(own,part)
         if not os.path.isdir(mine) or part in keep: continue
         files = [os.path.relpath(os.path.join(d,n),mine) for d,_,names in os.walk(mine) for n in names]
-        extra = [f for f in files if not os.path.exists(os.path.join(HERE,"components",part,f))]
+        extra = [f for f in files if not os.path.exists(os.path.join(HERE,"systems",part,f))]
         if extra: print("keeping",part,": it has",", ".join(extra));continue
         gone.append(part)
     run("git","submodule","add","-q",URL,"source/shared",cwd=root)
@@ -84,10 +86,10 @@ def main():
     #
     name = os.path.join(own,"CMakeLists.txt")
     text = open(name).read()
-    text = swap(text,"set(LIBRARY_PARTS ",FETCH % ("${CMAKE_CURRENT_LIST_DIR}/../shared/components","${CMAKE_CURRENT_LIST_DIR}/../..") + "set(LIBRARY_PARTS ",name)
+    text = swap(text,"set(LIBRARY_PARTS ",FETCH % ("${CMAKE_CURRENT_LIST_DIR}/../shared/systems","${CMAKE_CURRENT_LIST_DIR}/../..") + "set(LIBRARY_PARTS ",name)
     loop = re.search(r"foreach\(part \$\{LIBRARY_PARTS\}\)\n(.*?)endforeach\(\)",text,re.S)
     body = loop.group(1).replace("${CMAKE_CURRENT_LIST_DIR}/${part}","${part_dir}").replace("LIBRARY_INCLUDES ${part}/","LIBRARY_INCLUDES ${part_dir}/")
-    find = "    set(part_dir ${CMAKE_CURRENT_LIST_DIR}/${part})\n    if (NOT EXISTS ${part_dir})\n        set(part_dir ${SHARED_DIR}/${part})\n    endif()\n"
+    find = "    set(part_dir ${CMAKE_CURRENT_LIST_DIR}/${part})\n    if (NOT EXISTS ${part_dir})\n        set(part_dir ${SHARED_DIR}/${part})\n    endif()\n    if (NOT EXISTS ${part_dir})\n        set(part_dir ${PARTS_DIR}/${part})\n    endif()\n"
     text = text[:loop.start(1)] + find + body + text[loop.end(1):]
     for part in gone: text = re.sub(r"\$\{CMAKE_CURRENT_LIST_DIR\}/%s/" % part,"${SHARED_DIR}/%s/" % part,text)
     if rows.isdigit() and rows != "8" and "display" in gone:
@@ -100,9 +102,9 @@ def main():
     name = os.path.join(source,"runtime","CMakeLists.txt")
     text = open(name).read()
     line = "set(LIBDIR ${ROOTDIR}/components)\n"
-    text = swap(text,line,line + FETCH % ("${ROOTDIR}/shared/components","${ROOTDIR}/.."),name)
+    text = swap(text,line,line + FETCH % ("${ROOTDIR}/shared/systems","${ROOTDIR}/.."),name)
     line = "    include_directories(${LIBDIR}/${part}/include)\n"
-    text = swap(text,line,"    if (EXISTS ${LIBDIR}/${part})\n    " + line + "    else()\n        include_directories(${SHARED_DIR}/${part}/include)\n    endif()\n",name)
+    text = swap(text,line,"    if (EXISTS ${LIBDIR}/${part})\n    " + line + "    elseif (EXISTS ${SHARED_DIR}/${part})\n        include_directories(${SHARED_DIR}/${part}/include)\n    else()\n        include_directories(${PARTS_DIR}/${part}/include)\n    endif()\n",name)
     for part in gone: text = text.replace("${LIBDIR}/%s/" % part,"${SHARED_DIR}/%s/" % part)
     open(name,"w").write(text)
     #

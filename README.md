@@ -2,16 +2,18 @@
 
 What the emulators in [esp32-systems](https://github.com/esp32-systems) have in common. They are for the Olimex ESP32-P4-PC, with ESP-IDF 5.5, and on a PC the same calls are made by each project's `source/runtime`, with SDL3.
 
+`systems` is what an emulator runs on, such as the display and USB. `parts` is the chips of the machines, each named by its number, such as `65c02` and `6522`.
+
 | | |
 | --- | --- |
-| `components/common` | Time, the serial link, memory, a worker on the other core |
-| `components/display` | 1280 x 720 by HDMI, a few lines at a time |
-| `components/hid`, `usb` | Keyboards, mice and gamepads by USB, and what each gamepad's buttons are |
-| `components/keyboard` | USB keys as characters |
-| `components/network` | Ethernet, sockets and HTTP |
-| `components/roms` | Finding ROM files, and knowing them by their SHA-256 |
-| `components/sound` | Samples, by I2S |
-| `components/storage` | The SD card's files and directories |
+| `systems/common` | Time, the serial link, memory, a worker on the other core |
+| `systems/display` | 1280 x 720 by HDMI, a few lines at a time |
+| `systems/hid`, `usb` | Keyboards, mice and gamepads by USB, and what each gamepad's buttons are |
+| `systems/keyboard` | USB keys as characters |
+| `systems/network` | Ethernet, sockets and HTTP |
+| `systems/roms` | Finding ROM files, and knowing them by their SHA-256 |
+| `systems/sound` | Samples, by I2S |
+| `systems/storage` | The SD card's files and directories |
 | `scripts/control.py` | Controls an emulator from the PC : the same file in each. What is one system's own is in the `machine.py` beside it |
 | `scripts/controldoc.py` | Writes a project's `documents/control.md` from those two |
 | `scripts/adopt.py` | Makes a system use this, in place of its own copies |

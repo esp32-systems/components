@@ -24,6 +24,6 @@ What the emulators in [esp32-systems](https://github.com/esp32-systems) have in 
 
 Each system stays at the commit that it was tried with, until it is moved on and tried again. So a change here breaks nothing, but the calls that are here shouldn't be taken away or changed.
 
-The systems are being moved to this one at a time, by `scripts/adopt.py <system>`. One that hasn't been yet has its own copies. For those, `python3 sync.py` lists how many lines differ, and `python3 sync.py --diff <project>` shows them.
+All 74 systems use this now. `scripts/adopt.py <system>` is what moved them, and does a new one.
 
 The licence is MIT : see [LICENSE](LICENSE) and [NOTICE](NOTICE).

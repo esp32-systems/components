@@ -7,6 +7,7 @@ What the emulators in [esp32-systems](https://github.com/esp32-systems) have in 
 | | |
 | --- | --- |
 | `systems/common` | Time, the serial link, memory, a worker on the other core |
+| `systems/common/runtime` | The PC version's command line : `<program> game.zip`, or `-start` and a file on the storage |
 | `systems/display` | 1280 x 720 by HDMI, a few lines at a time |
 | `systems/hid`, `usb` | Keyboards, mice and gamepads by USB, and what each gamepad's buttons are |
 | `systems/keyboard` | USB keys as characters |

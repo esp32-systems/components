@@ -65,7 +65,7 @@ def main():
     root = os.path.abspath(args[0])
     source = os.path.join(root,"source")
     own = os.path.join(source,"components")
-    if subprocess.run(["git","status","--porcelain"],cwd=root,capture_output=True,text=True,check=True).stdout.strip(): sys.exit("It has changes that aren't committed")
+    if subprocess.run(["git","status","--porcelain","--untracked-files=no"],cwd=root,capture_output=True,text=True,check=True).stdout.strip(): sys.exit("It has changes that aren't committed")
     #
     #       Which parts go : those with no file that isn't here. What was said of ROW_LINES is kept.
     #

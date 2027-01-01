@@ -17,6 +17,11 @@
 
 #define DSP_WIDTH           (1280)                                                  // Pixels across
 #define DSP_HEIGHT          (720)                                                   // Lines down
+#ifdef ROW_LINES                                                                    // The most lines that DSPRowOutput() can do :
+#define DSP_ROW_LINES       (ROW_LINES)                                             // a system's CMakeLists.txt can say
+#else
+#define DSP_ROW_LINES       (8)
+#endif
 #define DSP_BYTES_PER_PIXEL (3)                                                     // RGB888 : blue, green, red in memory.
 #define DSP_STRIDE          (DSP_WIDTH * DSP_BYTES_PER_PIXEL)                       // Bytes from one line to the next.
 
@@ -31,5 +36,6 @@ void DSPSetWait(void (*wait)(void));                                            
 APIX uint8_t *DSPRowBuffer(void);                                                   // A row to build (DSP_STRIDE bytes),
 APIX void DSPRowOutput(uint8_t *row,int x,int width,int y,int rows);                // then out : bytes x.. of rows y..
 void DSPRowOutputSpans(uint8_t *row,const uint16_t *spans,int count,int y,int rows); // Or only some : (first byte, bytes) pairs
+APIX void DSPRowDiscard(uint8_t *row);                                              // Or not at all
 APIX void DSPSetPixel(int x,int y,uint32_t rgb);                                    // Write one pixel, $RRGGBB (not flushed).
 APIX void DSPFillRect(int x,int y,int w,int h,uint32_t rgb);                        // Fill a rectangle (not flushed).

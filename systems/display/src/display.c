@@ -45,7 +45,7 @@ static uint8_t *frameBuffer = NULL;
 
 #define ROW_BUFFERS         (6)                                                     // Rows that can be waiting
 #ifndef ROW_LINES                                                                   // (Fewer take less internal RAM)
-#define ROW_LINES           (8)                                                     // Up to 8 display lines each
+#define ROW_LINES           (DSP_ROW_LINES)                                         // Up to 8 display lines each
 #endif
 #define ROW_ALIGN           (128)                                                   // What the DMA copies is a multiple
                                                                                     // of this, and starts at one.
@@ -146,6 +146,15 @@ uint8_t *DSPRowBuffer(void) {
     xQueueReceive(freeRows,&row,portMAX_DELAY);
     __atomic_add_fetch(&rowsWaiting,1,__ATOMIC_SEQ_CST);
     return row;
+}
+
+/**
+ * @brief      Give back a row from DSPRowBuffer() that isn't wanted, in place of DSPRowOutput(). There are only
+ *             ROW_BUFFERS, so each must be one or the other.
+ */
+void DSPRowDiscard(uint8_t *row) {
+    __atomic_sub_fetch(&rowsWaiting,1,__ATOMIC_SEQ_CST);
+    xQueueSend(freeRows,&row,portMAX_DELAY);
 }
 
 //

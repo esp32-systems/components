@@ -341,15 +341,22 @@ void COMFinishWorker(void) {
 
 /**
  * @brief      Memory in the internal RAM, which is several times as fast as the PSRAM when
- *             the cache hasn't what is wanted ; in the PSRAM if there is no room.
+ *             the cache hasn't what is wanted ; in the PSRAM if there is no room. A system that has to keep some
+ *             of it free says so in its CMakeLists.txt : FAST_LEFT bytes, unless FAST_ALWAYS or more are wanted.
  */
 void *COMFastMemory(uint32_t size) {
-    void *p = heap_caps_malloc(size,MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+    #ifdef FAST_LEFT                                                                // Some is left for the SD card, USB and network, which can only
+    const bool isRoom = size >= FAST_ALWAYS ||                                      // use this memory. The machine's own is taken before they start.
+                        heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA) >= size + FAST_LEFT;
+    #else
+    const bool isRoom = true;
+    #endif
+    void *p = isRoom ? heap_caps_malloc(size,MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) : NULL;
     if (p != NULL) return p;
     printf("Fast memory : no room for %u bytes in internal RAM (%u free, %u in one piece), so in PSRAM\n",
            (unsigned)size,(unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
            (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL));         // (Everything using it is slower.)
-    return malloc(size);
+    return heap_caps_malloc(size,MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);              // (malloc() would use the internal RAM if it's small)
 }
 
 /**
